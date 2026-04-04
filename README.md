@@ -140,15 +140,15 @@ npm run seed
 npm start
 ```
 
-API base URL: `http://localhost:3000`
+API base URL: [http://localhost:3000](http://localhost:3000)
 
-Live deployment URL: `https://finance-data-backend-ttrz.onrender.com`
+Live deployment URL: [https://finance-data-backend-ttrz.onrender.com](https://finance-data-backend-ttrz.onrender.com)
 
 Swagger docs:
 
-- Local: `http://localhost:3000/api-docs`
-- Live: `https://finance-data-backend-ttrz.onrender.com/api-docs`
-- OpenAPI JSON: `https://finance-data-backend-ttrz.onrender.com/openapi.json`
+- Local: [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
+- Live: [https://finance-data-backend-ttrz.onrender.com/api-docs](https://finance-data-backend-ttrz.onrender.com/api-docs)
+- OpenAPI JSON: [https://finance-data-backend-ttrz.onrender.com/openapi.json](https://finance-data-backend-ttrz.onrender.com/openapi.json)
 
 ## 5. Environment Variables
 
