@@ -4,6 +4,12 @@ Production-style backend assessment project for a finance dashboard system.
 
 This repository focuses on clean architecture, reliable business logic, strict access control, SQL-first analytics, and practical developer workflows.
 
+## Live Links
+
+- Live API: [https://finance-data-backend-ttrz.onrender.com](https://finance-data-backend-ttrz.onrender.com)
+- Swagger UI: [https://finance-data-backend-ttrz.onrender.com/api-docs](https://finance-data-backend-ttrz.onrender.com/api-docs)
+- OpenAPI JSON: [https://finance-data-backend-ttrz.onrender.com/openapi.json](https://finance-data-backend-ttrz.onrender.com/openapi.json)
+
 ## Quick Snapshot
 
 | Area | Status | Notes |
