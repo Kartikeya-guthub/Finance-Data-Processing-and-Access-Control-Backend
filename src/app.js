@@ -6,6 +6,7 @@ const userRoutes = require('./routes/user.routes');
 const recordRoutes = require('./routes/record.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
 const auditRoutes = require('./routes/audit.routes');
+const { openApiSpec, serveSwagger } = require('./config/swagger');
 const { sendSuccess } = require('./utils/response');
 const { NotFoundError } = require('./utils/errors');
 const { errorHandler } = require('./middlewares/error.middleware');
@@ -24,6 +25,11 @@ app.use('/api', apiLimiter);
 
 app.get('/health', (req, res) => {
 	return sendSuccess(res, { ok: true }, 'Service is healthy', 200);
+});
+
+app.use('/api-docs', ...serveSwagger);
+app.get('/openapi.json', (req, res) => {
+	res.json(openApiSpec);
 });
 
 app.use('/api/auth', authRoutes);

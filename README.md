@@ -142,6 +142,14 @@ npm start
 
 API base URL: `http://localhost:3000`
 
+Live deployment URL: `https://finance-data-backend-ttrz.onrender.com`
+
+Swagger docs:
+
+- Local: `http://localhost:3000/api-docs`
+- Live: `https://finance-data-backend-ttrz.onrender.com/api-docs`
+- OpenAPI JSON: `https://finance-data-backend-ttrz.onrender.com/openapi.json`
+
 ## 5. Environment Variables
 
 Create `.env`:
@@ -159,6 +167,7 @@ src/
 	app.js
 	config/
 		db.js
+		swagger.js
 	middlewares/
 		auth.middleware.js
 		rbac.middleware.js
