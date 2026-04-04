@@ -434,10 +434,6 @@ Focused high-signal coverage:
 - dashboard totals match records
 - dashboard and audit route behavior checks
 
-Legacy script:
-
-- `test-phase15.js` retained for manual phase walkthrough compatibility
-
 ## 12. Key Decisions
 
 1. Use `DECIMAL` for money to maintain financial precision.
