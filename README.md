@@ -135,7 +135,9 @@ Analyst vs viewer design note:
 ```bash
 docker-compose up -d
 npm install
-npm run migrate ; npm run seed ; npm start
+npm run migrate
+npm run seed
+npm start
 ```
 
 API base URL: `http://localhost:3000`
