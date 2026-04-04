@@ -20,20 +20,20 @@ This repository focuses on clean architecture, reliable business logic, strict a
 
 ## Table of Contents
 
-1. System Overview
-2. Architecture
-3. Role and Permission Matrix
-4. Setup (3 Commands)
-5. Environment Variables
-6. Project Structure
-7. API Reference
-8. Validation and Error Model
-9. Data Model
-10. Security and Reliability Features
-11. Testing Strategy
-12. Key Decisions
-13. Assumptions and Trade-offs
-14. Final Submission Checklist
+- [1. System Overview](#1-system-overview)
+- [2. Architecture](#2-architecture)
+- [3. Role and Permission Matrix](#3-role-and-permission-matrix)
+- [4. Setup (3 Commands)](#4-setup-3-commands)
+- [5. Environment Variables](#5-environment-variables)
+- [6. Project Structure](#6-project-structure)
+- [7. API Reference](#7-api-reference)
+- [8. Validation and Error Model](#8-validation-and-error-model)
+- [9. Data Model](#9-data-model)
+- [10. Security and Reliability Features](#10-security-and-reliability-features)
+- [11. Testing Strategy](#11-testing-strategy)
+- [12. Key Decisions](#12-key-decisions)
+- [13. Assumptions and Trade-offs](#13-assumptions-and-trade-offs)
+- [14. Final Submission Checklist](#14-final-submission-checklist)
 
 ## 1. System Overview
 
@@ -56,34 +56,58 @@ Core capabilities:
 
 ## 2. Architecture
 
-```text
-Client (Web/Postman/Test Runner)
-	|
-	v
-Express API
-	- JSON parser
-	- Rate limiter (/api)
-	- Route-level middlewares
-			- authenticate (JWT)
-			- authorize (RBAC)
-			- idempotency (POST /api/records)
-	|
-	v
-Controllers (thin transport layer)
-	|
-	v
-Services (validation + business rules + orchestration)
-	|
-	v
-Repositories (SQL only)
-	|
-	v
-PostgreSQL
-	- roles
-	- users
-	- categories
-	- financial_records
-	- audit_logs
+### Component Diagram
+
+```mermaid
+flowchart TD
+		C[Client\nWeb/Postman/Jest] --> A[Express App\nsrc/app.js]
+		A --> M1[Auth Middleware\nJWT verify]
+		A --> M2[RBAC Middleware\nPermission checks]
+		A --> M3[Rate Limiter\n/api]
+		A --> M4[Idempotency Middleware\nPOST /api/records]
+
+		A --> R[Routes]
+		R --> CT[Controllers]
+		CT --> S[Services\nValidation + Business Rules]
+		S --> REPO[Repositories\nSQL access layer]
+		REPO --> DB[(PostgreSQL)]
+
+		DB --> T1[roles]
+		DB --> T2[users]
+		DB --> T3[categories]
+		DB --> T4[financial_records]
+		DB --> T5[audit_logs]
+```
+
+### Request Lifecycle (Protected Write API)
+
+```mermaid
+sequenceDiagram
+		participant U as Client
+		participant X as Express
+		participant AU as Auth Middleware
+		participant RB as RBAC Middleware
+		participant ID as Idempotency Middleware
+		participant C as Controller
+		participant S as Service
+		participant R as Repository
+		participant P as PostgreSQL
+
+		U->>X: POST /api/records
+		X->>AU: Verify Bearer token
+		AU-->>X: req.user
+		X->>RB: Check create:records permission
+		RB-->>X: allow/deny
+		X->>ID: Check Idempotency-Key
+		ID-->>X: replay or continue
+		X->>C: route handler
+		C->>S: createRecord(payload, user, ip)
+		S->>R: insert + fetch joined row
+		R->>P: SQL queries
+		P-->>R: persisted record
+		R-->>S: DB row
+		S-->>C: API response shape
+		C-->>U: 201 Created
 ```
 
 Design principle:
@@ -200,6 +224,26 @@ Content-Type: application/json
 }
 ```
 
+Example success response (`POST /api/auth/login`):
+
+```json
+{
+	"success": true,
+	"message": "Logged in successfully",
+	"data": {
+		"token": "<jwt_token>",
+		"user": {
+			"id": "8d65d3d3-7fb1-4d2e-bf28-ecefd0b1b9db",
+			"name": "Admin User",
+			"email": "admin@finance.com",
+			"role": "admin",
+			"roleId": "f1dc8e89-e801-4189-9f6a-0220eca8fca3",
+			"status": "active"
+		}
+	}
+}
+```
+
 ### Users (Admin-only)
 
 - `POST /api/users`
@@ -231,9 +275,55 @@ Authorization: Bearer <token>
 - `GET /api/dashboard/trends?period=monthly&year=2026`
 - `GET /api/dashboard/recent?limit=5`
 
+Example success response (`GET /api/dashboard/summary`):
+
+```json
+{
+	"success": true,
+	"message": "Dashboard summary retrieved successfully",
+	"data": {
+		"totalIncome": 450000,
+		"totalExpenses": 280000,
+		"netBalance": 170000,
+		"recordCount": 47
+	}
+}
+```
+
 ### Audit Logs (Admin-only)
 
 - `GET /api/audit-logs?entity=financial_record&from=2026-01-01&page=1&limit=20`
+
+Example success response (`GET /api/records?type=expense&page=1&limit=2`):
+
+```json
+{
+	"success": true,
+	"message": "Records retrieved successfully",
+	"data": [
+		{
+			"id": "eb331791-d834-4f93-9328-ffcfbe01d6c6",
+			"createdBy": "9dce9762-4be0-4424-a024-aeecf5814af4",
+			"createdByName": "Admin User",
+			"amount": 1450,
+			"type": "expense",
+			"categoryId": "6f6bb902-bfb3-454c-aecf-725f20f4c568",
+			"categoryName": "Rent",
+			"date": "2026-03-01",
+			"notes": "March rent",
+			"status": "active",
+			"createdAt": "2026-03-01T00:00:00.000Z",
+			"updatedAt": "2026-03-01T00:00:00.000Z"
+		}
+	],
+	"metadata": {
+		"page": 1,
+		"limit": 2,
+		"total": 17,
+		"pages": 9
+	}
+}
+```
 
 ## 8. Validation and Error Model
 
